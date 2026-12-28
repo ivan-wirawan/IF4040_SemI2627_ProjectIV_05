@@ -4,7 +4,7 @@ SET search_path = employees_temporal, public;
 
 CREATE TEMP TABLE results (no serial, kasus text, harapan text, hasil text);
 
-CREATE FUNCTION pg_temp.try_sql(p_sql text) RETURNS text LANGUAGE plpgsql AS $f$
+CREATE FUNCTION pg_temp.try_query(p_sql text) RETURNS text LANGUAGE plpgsql AS $f$
 DECLARE v text;
 BEGIN
     EXECUTE p_sql INTO v;
@@ -69,7 +69,7 @@ INSERT INTO results (kasus, harapan, hasil) VALUES
      (SELECT data::text FROM temporal_coalesce('SELECT * FROM titles WHERE emp_no = 10004')
       WHERE data->>'title' = 'Engineer')),
     ('C11 missing valid_period rejected', 'ERROR: column q.valid_period does not exist',
-     pg_temp.try_sql($$SELECT data FROM temporal_coalesce('SELECT 1 AS a')$$));
+     pg_temp.try_query($$SELECT data FROM temporal_coalesce('SELECT 1 AS a')$$));
 
 CREATE TEMP TABLE kiri (id int, a text, valid_period daterange);
 CREATE TEMP TABLE kanan (id int, b text, valid_period daterange);
@@ -90,7 +90,7 @@ INSERT INTO results (kasus, harapan, hasil) VALUES
     ('J3 both unbounded', '[2021-01-01,)', pg_temp.joined(3)),
     ('J4 no matching key', '(none)', pg_temp.joined(4)),
     ('J5 empty key list rejected', 'ERROR: temporal_join needs at least one join key',
-     pg_temp.try_sql($$SELECT valid_period FROM temporal_join('SELECT 1', 'SELECT 1', '{}')$$));
+     pg_temp.try_query($$SELECT valid_period FROM temporal_join('SELECT 1', 'SELECT 1', '{}')$$));
 
 INSERT INTO results (kasus, harapan, hasil)
 WITH j AS (
